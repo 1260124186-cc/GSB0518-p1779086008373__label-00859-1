@@ -7,7 +7,12 @@
       </div>
       <el-row :gutter="24">
         <el-col v-for="section in sections" :key="section.title" :xs="24" :sm="12" :md="8" :lg="6" class="card-col">
-          <KnowledgeCard :title="section.title" :icon="section.icon" :items="section.items" />
+          <KnowledgeCard
+            :title="section.title"
+            :icon="section.icon"
+            :items="section.items"
+            :section-key="section.sectionKey"
+          />
         </el-col>
       </el-row>
     </div>
@@ -21,6 +26,7 @@ const sections = [
   {
     title: '基础',
     icon: 'Edit',
+    sectionKey: 'basics',
     items: [
       { label: '变量 (let/const)', path: '/knowledge/basics/variables' },
       { label: '数据类型', path: '/knowledge/basics/datatypes' },
@@ -32,6 +38,7 @@ const sections = [
   {
     title: '数组',
     icon: 'List',
+    sectionKey: 'array',
     items: [
       { label: '排序', path: '/knowledge/array/sorting' },
       { label: 'Map & Filter', path: '/knowledge/array/mapfilter' },
@@ -43,6 +50,7 @@ const sections = [
   {
     title: '函数',
     icon: 'VideoPlay',
+    sectionKey: 'functions',
     items: [
       { label: '箭头函数', path: '/knowledge/functions/arrow' },
       { label: '闭包', path: '/knowledge/functions/closures' },
@@ -53,6 +61,7 @@ const sections = [
   {
     title: '对象',
     icon: 'Box',
+    sectionKey: 'objects',
     items: [
       { label: '原型', path: '/knowledge/objects/prototypes' },
       { label: '类', path: '/knowledge/objects/classes' },
@@ -63,6 +72,7 @@ const sections = [
   {
     title: '异步',
     icon: 'Timer',
+    sectionKey: 'async',
     items: [
       { label: '回调函数', path: '/knowledge/async/callbacks' },
       { label: 'Promise', path: '/knowledge/async/promise' },
@@ -73,6 +83,7 @@ const sections = [
   {
     title: 'DOM',
     icon: 'Monitor',
+    sectionKey: 'dom',
     items: [
       { label: '选择器', path: '/knowledge/dom/selectors' },
       { label: '事件监听', path: '/knowledge/dom/eventlisteners' },
