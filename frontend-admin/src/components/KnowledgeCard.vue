@@ -42,20 +42,39 @@
       </ul>
     </div>
 
-    <div class="card-footer" v-if="items.length > 3">
-      <el-button link type="primary" @click="toggleExpand">
-        {{ isExpanded ? '收起' : `展开更多 (${hiddenItems.length})` }}
-        <el-icon class="el-icon--right">
-          <component :is="isExpanded ? 'ArrowUp' : 'ArrowDown'" />
-        </el-icon>
-      </el-button>
+    <div class="card-footer" v-if="items.length > 3 || quizAvailable">
+      <div class="footer-actions">
+        <el-button
+          v-if="items.length > 3"
+          link
+          type="primary"
+          @click="toggleExpand"
+        >
+          {{ isExpanded ? '收起' : `展开更多 (${hiddenItems.length})` }}
+          <el-icon class="el-icon--right">
+            <component :is="isExpanded ? 'ArrowUp' : 'ArrowDown'" />
+          </el-icon>
+        </el-button>
+        <el-button
+          v-if="quizAvailable"
+          type="primary"
+          size="small"
+          class="quiz-btn"
+          :class="{ 'is-mastered': isMastered }"
+          @click="startQuiz"
+        >
+          <el-icon><Document /></el-icon>
+          {{ isMastered ? '已掌握 · 再测' : '章节测验' }}
+        </el-button>
+      </div>
     </div>
   </el-card>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+import { QUIZZES } from '../data/questions';
 
 interface KnowledgeItem {
   label: string;
@@ -67,6 +86,7 @@ const props = defineProps<{
   title: string;
   icon: string;
   items: KnowledgeItem[];
+  quizKey?: string;
 }>();
 
 const router = useRouter();
@@ -74,6 +94,17 @@ const isExpanded = ref(false);
 
 const visibleItems = computed(() => props.items.slice(0, 3));
 const hiddenItems = computed(() => props.items.slice(3));
+
+const quizKey = computed(() => props.quizKey || '');
+const quizAvailable = computed(() => !!QUIZZES[quizKey.value]);
+const isMastered = ref(false);
+
+const loadMastered = () => {
+  if (!quizKey.value) return;
+  const stored = JSON.parse(localStorage.getItem('quiz-mastered-sections') || '{}');
+  const score = stored[quizKey.value];
+  isMastered.value = typeof score === 'number' && score >= 60;
+};
 
 const toggleExpand = () => {
   isExpanded.value = !isExpanded.value;
@@ -84,6 +115,16 @@ const navigate = (item: KnowledgeItem) => {
     router.push(item.path);
   }
 };
+
+const startQuiz = () => {
+  if (quizKey.value) {
+    router.push(`/quiz/${quizKey.value}`);
+  }
+};
+
+onMounted(() => {
+  loadMastered();
+});
 </script>
 
 <style scoped>
@@ -230,9 +271,32 @@ const navigate = (item: KnowledgeItem) => {
 
 .card-footer {
   padding: 12px 16px;
-  text-align: center;
   border-top: 1px solid #e2e8f0;
   background: #f7fafc;
   flex-shrink: 0;
+}
+
+.footer-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.quiz-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.quiz-btn.is-mastered {
+  background: #48bb78 !important;
+  border-color: #48bb78 !important;
+}
+
+.quiz-btn.is-mastered:hover {
+  background: #38a169 !important;
+  border-color: #38a169 !important;
 }
 </style>
