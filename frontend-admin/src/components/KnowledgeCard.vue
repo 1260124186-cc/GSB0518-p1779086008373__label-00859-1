@@ -7,7 +7,10 @@
         </div>
         <h3 class="card-title">{{ title }}</h3>
       </div>
-      <div class="item-count">{{ items.length }} 个知识点</div>
+      <div class="header-right">
+        <el-tag v-if="mastered" type="success" size="small" class="mastered-badge">已掌握</el-tag>
+        <div class="item-count">{{ items.length }} 个知识点</div>
+      </div>
     </div>
 
     <div class="card-content">
@@ -42,13 +45,26 @@
       </ul>
     </div>
 
-    <div class="card-footer" v-if="items.length > 3">
-      <el-button link type="primary" @click="toggleExpand">
-        {{ isExpanded ? '收起' : `展开更多 (${hiddenItems.length})` }}
-        <el-icon class="el-icon--right">
-          <component :is="isExpanded ? 'ArrowUp' : 'ArrowDown'" />
-        </el-icon>
-      </el-button>
+    <div class="card-footer">
+      <div class="footer-actions">
+        <el-button v-if="items.length > 3" link type="primary" @click="toggleExpand">
+          {{ isExpanded ? '收起' : `展开更多 (${hiddenItems.length})` }}
+          <el-icon class="el-icon--right">
+            <component :is="isExpanded ? 'ArrowUp' : 'ArrowDown'" />
+          </el-icon>
+        </el-button>
+        <el-button
+          v-if="quizPath"
+          link
+          :type="mastered ? 'success' : 'warning'"
+          @click="goQuiz"
+          class="quiz-btn"
+        >
+          <el-icon class="el-icon--left"><EditPen /></el-icon>
+          {{ mastered ? '重新测验' : '章节测验' }}
+          <span v-if="!mastered && lastScore >= 0" class="quiz-score">{{ lastScore }}分</span>
+        </el-button>
+      </div>
     </div>
   </el-card>
 </template>
@@ -56,6 +72,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useQuizStore } from '../stores/quiz';
 
 interface KnowledgeItem {
   label: string;
@@ -67,13 +84,19 @@ const props = defineProps<{
   title: string;
   icon: string;
   items: KnowledgeItem[];
+  quizPath?: string;
+  sectionKey?: string;
 }>();
 
 const router = useRouter();
+const quizStore = useQuizStore();
 const isExpanded = ref(false);
 
 const visibleItems = computed(() => props.items.slice(0, 3));
 const hiddenItems = computed(() => props.items.slice(3));
+
+const mastered = computed(() => props.sectionKey ? quizStore.isMastered(props.sectionKey) : false);
+const lastScore = computed(() => props.sectionKey ? quizStore.getScore(props.sectionKey) : -1);
 
 const toggleExpand = () => {
   isExpanded.value = !isExpanded.value;
@@ -84,11 +107,17 @@ const navigate = (item: KnowledgeItem) => {
     router.push(item.path);
   }
 };
+
+const goQuiz = () => {
+  if (props.quizPath) {
+    router.push(props.quizPath);
+  }
+};
 </script>
 
 <style scoped>
 .knowledge-card {
-  height: 320px;
+  height: 360px;
   display: flex;
   flex-direction: column;
   transition: transform 0.3s, box-shadow 0.3s;
@@ -118,6 +147,12 @@ const navigate = (item: KnowledgeItem) => {
   gap: 14px;
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .icon-wrapper {
   width: 44px;
   height: 44px;
@@ -134,6 +169,10 @@ const navigate = (item: KnowledgeItem) => {
   font-size: 20px;
   font-weight: 700;
   color: #ffffff;
+}
+
+.mastered-badge {
+  flex-shrink: 0;
 }
 
 .item-count {
@@ -234,5 +273,22 @@ const navigate = (item: KnowledgeItem) => {
   border-top: 1px solid #e2e8f0;
   background: #f7fafc;
   flex-shrink: 0;
+}
+
+.footer-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+}
+
+.quiz-btn {
+  font-weight: 600;
+}
+
+.quiz-score {
+  margin-left: 4px;
+  font-size: 12px;
+  opacity: 0.8;
 }
 </style>

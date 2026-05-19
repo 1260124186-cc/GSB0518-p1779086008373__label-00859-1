@@ -35,6 +35,7 @@ const routes: Array<RouteRecordRaw> = [
   { path: '/knowledge/dom/eventlisteners', name: 'EventListeners', component: () => import('../views/knowledge/dom/eventlisteners.vue') },
   { path: '/knowledge/dom/traversal', name: 'Traversal', component: () => import('../views/knowledge/dom/traversal.vue') },
   { path: '/knowledge/dom/manipulation', name: 'Manipulation', component: () => import('../views/knowledge/dom/manipulation.vue') },
+  { path: '/quiz/:section', name: 'Quiz', component: () => import('../views/quiz/QuizView.vue') },
   // 404 页面
   { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('../views/NotFound.vue') }
 ]
