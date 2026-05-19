@@ -91,6 +91,17 @@ const route = useRoute();
 
 const isHomePage = computed(() => route.path === '/');
 
+const isQuizPage = computed(() => route.name === 'Quiz');
+
+const quizSectionMap: Record<string, string> = {
+  basics: '基础',
+  array: '数组',
+  functions: '函数',
+  objects: '对象',
+  async: '异步',
+  dom: 'DOM'
+};
+
 const pageConfig: Record<string, { category: string; page: string; title: string; subtitle: string; readTime: string; difficulty: string }> = {
   // 基础
   '/knowledge/basics/variables': { category: '基础', page: '变量', title: 'JavaScript 中的变量', subtitle: '理解 let、const 和 var', readTime: '5 分钟', difficulty: '入门' },
@@ -127,7 +138,25 @@ const pageConfig: Record<string, { category: string; page: string; title: string
 };
 
 const defaultConfig = { category: '', page: '', title: '', subtitle: '', readTime: '', difficulty: '' };
-const currentConfig = computed(() => pageConfig[route.path] || defaultConfig);
+
+const quizConfig = computed(() => {
+  if (!isQuizPage.value) return defaultConfig;
+  const section = route.params.section as string;
+  const sectionTitle = quizSectionMap[section] || section;
+  return {
+    category: sectionTitle,
+    page: '章节测验',
+    title: `${sectionTitle} · 章节测验`,
+    subtitle: '检验你的学习成果',
+    readTime: '10 分钟',
+    difficulty: '综合'
+  };
+});
+
+const currentConfig = computed(() => {
+  if (isQuizPage.value) return quizConfig.value;
+  return pageConfig[route.path] || defaultConfig;
+});
 const currentCategory = computed(() => currentConfig.value.category);
 const currentPage = computed(() => currentConfig.value.page);
 const pageTitle = computed(() => currentConfig.value.title);
