@@ -1,0 +1,4 @@
+/* Reset and global overrides if necessary */
+:root {
+  --el-color-primary: #409eff;
+}

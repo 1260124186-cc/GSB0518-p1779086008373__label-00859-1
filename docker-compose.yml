@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  web:
+    build:
+      context: ./frontend-admin
+      dockerfile: Dockerfile
+    image: js-quickstart:latest
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    container_name: js-quickstart-container
