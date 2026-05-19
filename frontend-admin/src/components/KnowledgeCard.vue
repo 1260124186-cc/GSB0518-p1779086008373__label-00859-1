@@ -6,6 +6,10 @@
           <el-icon :size="22"><component :is="icon" /></el-icon>
         </div>
         <h3 class="card-title">{{ title }}</h3>
+        <el-tag v-if="isMastered" size="small" type="success" effect="dark" class="mastered-tag">
+          <el-icon><CircleCheck /></el-icon>
+          已掌握
+        </el-tag>
       </div>
       <div class="item-count">{{ items.length }} 个知识点</div>
     </div>
@@ -42,13 +46,27 @@
       </ul>
     </div>
 
-    <div class="card-footer" v-if="items.length > 3">
-      <el-button link type="primary" @click="toggleExpand">
-        {{ isExpanded ? '收起' : `展开更多 (${hiddenItems.length})` }}
-        <el-icon class="el-icon--right">
-          <component :is="isExpanded ? 'ArrowUp' : 'ArrowDown'" />
-        </el-icon>
-      </el-button>
+    <div class="card-footer">
+      <div class="footer-actions">
+        <el-button v-if="items.length > 3" link type="primary" @click="toggleExpand">
+          {{ isExpanded ? '收起' : `展开更多 (${hiddenItems.length})` }}
+          <el-icon class="el-icon--right">
+            <component :is="isExpanded ? 'ArrowUp' : 'ArrowDown'" />
+          </el-icon>
+        </el-button>
+        <el-button
+          type="success"
+          size="small"
+          @click.stop="goToQuiz"
+          class="quiz-button"
+        >
+          <el-icon><Edit /></el-icon>
+          章节测验
+          <el-tag v-if="bestScore > 0" size="small" type="warning" effect="dark" class="best-score-tag">
+            最高 {{ bestScore }} 分
+          </el-tag>
+        </el-button>
+      </div>
     </div>
   </el-card>
 </template>
@@ -56,6 +74,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useQuiz } from '../composables/useQuiz';
 
 interface KnowledgeItem {
   label: string;
@@ -67,10 +86,16 @@ const props = defineProps<{
   title: string;
   icon: string;
   items: KnowledgeItem[];
+  sectionKey: string;
 }>();
 
 const router = useRouter();
+const { getProgress } = useQuiz();
 const isExpanded = ref(false);
+
+const progress = computed(() => getProgress(props.sectionKey));
+const isMastered = computed(() => progress.value.mastered);
+const bestScore = computed(() => progress.value.bestScore);
 
 const visibleItems = computed(() => props.items.slice(0, 3));
 const hiddenItems = computed(() => props.items.slice(3));
@@ -83,6 +108,10 @@ const navigate = (item: KnowledgeItem) => {
   if (!item.disabled && item.path) {
     router.push(item.path);
   }
+};
+
+const goToQuiz = () => {
+  router.push(`/quiz/${props.sectionKey}`);
 };
 </script>
 
@@ -134,6 +163,12 @@ const navigate = (item: KnowledgeItem) => {
   font-size: 20px;
   font-weight: 700;
   color: #ffffff;
+}
+
+.mastered-tag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .item-count {
@@ -230,9 +265,26 @@ const navigate = (item: KnowledgeItem) => {
 
 .card-footer {
   padding: 12px 16px;
-  text-align: center;
   border-top: 1px solid #e2e8f0;
   background: #f7fafc;
   flex-shrink: 0;
+}
+
+.footer-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.quiz-button {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.best-score-tag {
+  margin-left: 4px;
 }
 </style>
